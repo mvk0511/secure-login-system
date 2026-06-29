@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Secure Identity Provider</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Importing Poppins Font for excellent readability and style -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Poppins', 'sans-serif'] },
+                    colors: {
+                        brand: { 500: '#6366f1', 600: '#4f46e5' }, // Indigo brand color
+                        darkbg: '#0f172a',
+                        darkcard: '#1e293b'
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-slate-100 text-slate-800 dark:bg-darkbg dark:text-slate-100 font-sans min-h-screen flex flex-col transition-colors duration-300">
+
+    <!-- Navbar -->
+    <nav class="p-6 flex justify-between items-center w-full max-w-5xl mx-auto">
+        <div class="flex items-center gap-2">
+            <div class="p-2 bg-brand-500 text-white rounded-lg"><i data-lucide="lock" class="w-6 h-6"></i></div>
+            <h1 class="text-xl font-bold tracking-wide">SecureAuth <span class="text-brand-500">IAM</span></h1>
+        </div>
+        <!-- Dark/Light Mode Toggle -->
+        <button onclick="toggleTheme()" class="p-2.5 rounded-lg bg-white dark:bg-darkcard border border-slate-200 dark:border-slate-700 shadow-sm hover:opacity-80 transition flex items-center gap-2 font-medium">
+            <i id="themeIcon" data-lucide="moon" class="w-5 h-5"></i>
+            <span id="themeText" class="text-sm">Dark Mode</span>
+        </button>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="flex-1 flex items-center justify-center p-4">
+        
+        <!-- Auth Container -->
+        <div class="bg-white dark:bg-darkcard p-8 rounded-2xl shadow-xl w-full max-w-md border border-slate-200 dark:border-slate-700 transition-colors duration-300">
+            
+            <!-- Dynamic Messages -->
+            <div id="msgBox" class="hidden mb-4 p-4 rounded-lg text-sm font-medium border text-center"></div>
+
+            <!-- Login View -->
+            <div id="view-login" class="block">
+                <h2 class="text-2xl font-bold mb-2">Welcome Back</h2>
+                <p class="text-slate-500 dark:text-slate-400 text-sm mb-6">Enter your credentials to securely access your account.</p>
+                
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-semibold mb-1">Username</label>
+                        <input type="text" id="loginUsername" class="w-full p-3 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500 transition-colors">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold mb-1">Password</label>
+                        <input type="password" id="loginPassword" class="w-full p-3 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500 transition-colors">
+                    </div>
+                    <button onclick="login()" class="w-full bg-brand-600 hover:bg-brand-500 text-white font-bold py-3 px-4 rounded-lg transition duration-200 shadow-lg shadow-brand-500/30">
+                        Secure Sign In
+                    </button>
+                </div>
+                <p class="text-center text-sm mt-6 text-slate-500 dark:text-slate-400">
+                    Don't have an account? <a href="#" onclick="switchView('register')" class="text-brand-500 font-bold hover:underline">Register</a>
+                </p>
+            </div>
+
+            <!-- Register View -->
+            <div id="view-register" class="hidden">
+                <h2 class="text-2xl font-bold mb-2">Create Account</h2>
+                <p class="text-slate-500 dark:text-slate-400 text-sm mb-6">Your data is secured with industry-leading Bcrypt hashing.</p>
+                
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-semibold mb-1">Username</label>
+                        <input type="text" id="regUsername" class="w-full p-3 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold mb-1">Email Address</label>
+                        <input type="email" id="regEmail" class="w-full p-3 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500" placeholder="Required for OTP">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold mb-1">Password</label>
+                        <input type="password" id="regPassword" class="w-full p-3 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500">
+                    </div>
+                    
+                    <div class="flex items-center gap-3 p-4 bg-brand-50 dark:bg-brand-900/20 border border-brand-200 dark:border-brand-900/50 rounded-lg">
+                        <input type="checkbox" id="reg2fa" class="w-5 h-5 accent-brand-600 cursor-pointer">
+                        <label for="reg2fa" class="text-sm font-medium cursor-pointer">Enable 2-Step Verification (Email OTP)</label>
+                    </div>
+
+                    <button onclick="register()" class="w-full bg-slate-800 dark:bg-slate-700 hover:opacity-90 text-white font-bold py-3 px-4 rounded-lg transition duration-200">
+                        Register Account
+                    </button>
+                </div>
+                <p class="text-center text-sm mt-6 text-slate-500 dark:text-slate-400">
+                    Already have an account? <a href="#" onclick="switchView('login')" class="text-brand-500 font-bold hover:underline">Sign In</a>
+                </p>
+            </div>
+
+            <!-- OTP Verification View -->
+            <div id="view-otp" class="hidden text-center">
+                <div class="mx-auto w-16 h-16 bg-brand-100 dark:bg-brand-900/30 text-brand-600 dark:text-brand-400 rounded-full flex items-center justify-center mb-4">
+                    <i data-lucide="mail-check" class="w-8 h-8"></i>
+                </div>
+                <h2 class="text-2xl font-bold mb-2">2-Step Verification</h2>
+                <p class="text-slate-500 dark:text-slate-400 text-sm mb-6">Check your VS Code Terminal! We mocked sending a 6-digit code to your email.</p>
+                
+                <div class="space-y-4">
+                    <input type="text" id="otpCode" placeholder="Enter 6-digit code" class="w-full p-4 text-center text-2xl tracking-widest font-bold bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500">
+                    
+                    <button onclick="verifyOTP()" class="w-full bg-brand-600 hover:bg-brand-500 text-white font-bold py-3 px-4 rounded-lg transition duration-200 shadow-lg shadow-brand-500/30">
+                        Verify & Login
+                    </button>
+                </div>
+            </div>
+
+            <!-- Dashboard View (Logged In) -->
+            <div id="view-dashboard" class="hidden text-center">
+                <div class="mx-auto w-16 h-16 bg-green-100 dark:bg-green-900/30 text-green-600 dark:text-green-400 rounded-full flex items-center justify-center mb-4">
+                    <i data-lucide="shield-check" class="w-8 h-8"></i>
+                </div>
+                <h2 class="text-2xl font-bold mb-2">Access Granted</h2>
+                <p class="text-slate-500 dark:text-slate-400 text-sm mb-6">Welcome to the secure dashboard, <span id="dashUsername" class="font-bold text-slate-800 dark:text-white"></span>.</p>
+                
+                <button onclick="logout()" class="w-full bg-red-500 hover:bg-red-600 text-white font-bold py-3 px-4 rounded-lg transition duration-200">
+                    Sign Out Securely
+                </button>
+            </div>
+
+        </div>
+    </main>
+
+    <script>
+        // --- Initialization ---
+        window.onload = () => {
+            lucide.createIcons();
+            checkSession();
+            
+            // Set default theme based on system preference
+            if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+                document.documentElement.classList.add('dark');
+            }
+            updateThemeUI();
+        };
+
+        // --- Theme Logic ---
+        function toggleTheme() {
+            document.documentElement.classList.toggle('dark');
+            updateThemeUI();
+        }
+
+        function updateThemeUI() {
+            const isDark = document.documentElement.classList.contains('dark');
+            document.getElementById('themeIcon').setAttribute('data-lucide', isDark ? 'sun' : 'moon');
+            document.getElementById('themeText').innerText = isDark ? 'Light Mode' : 'Dark Mode';
+            lucide.createIcons();
+        }
+
+        // --- UI Navigation Logic ---
+        function switchView(viewName) {
+            document.getElementById('view-login').classList.add('hidden');
+            document.getElementById('view-register').classList.add('hidden');
+            document.getElementById('view-otp').classList.add('hidden');
+            document.getElementById('view-dashboard').classList.add('hidden');
+            hideMsg();
+            document.getElementById(`view-${viewName}`).classList.remove('hidden');
+        }
+
+        function showMsg(msg, isError = false) {
+            const box = document.getElementById('msgBox');
+            box.classList.remove('hidden', 'bg-red-100', 'text-red-700', 'border-red-300', 'bg-green-100', 'text-green-700', 'border-green-300', 'dark:bg-red-900/30', 'dark:text-red-400', 'dark:border-red-800', 'dark:bg-green-900/30', 'dark:text-green-400', 'dark:border-green-800');
+            
+            if (isError) {
+                box.classList.add('bg-red-100', 'text-red-700', 'border-red-300', 'dark:bg-red-900/30', 'dark:text-red-400', 'dark:border-red-800');
+            } else {
+                box.classList.add('bg-green-100', 'text-green-700', 'border-green-300', 'dark:bg-green-900/30', 'dark:text-green-400', 'dark:border-green-800');
+            }
+            
+            box.innerText = msg;
+        }
+
+        function hideMsg() {
+            document.getElementById('msgBox').classList.add('hidden');
+        }
+
+        // --- API Integration ---
+        
+        async function checkSession() {
+            try {
+                const res = await fetch('/api/status');
+                const data = await res.json();
+                if (data.logged_in) {
+                    document.getElementById('dashUsername').innerText = data.username;
+                    switchView('dashboard');
+                }
+            } catch (err) { console.log("Not logged in"); }
+        }
+
+        async function register() {
+            const username = document.getElementById('regUsername').value;
+            const email = document.getElementById('regEmail').value;
+            const password = document.getElementById('regPassword').value;
+            const enable_2fa = document.getElementById('reg2fa').checked;
+
+            try {
+                const res = await fetch('/api/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, email, password, enable_2fa })
+                });
+                
+                const data = await res.json();
+                if (res.ok) {
+                    showMsg(data.message, false);
+                    setTimeout(() => switchView('login'), 2000);
+                } else {
+                    showMsg(data.error, true);
+                }
+            } catch (err) { showMsg('Server connection failed.', true); }
+        }
+
+        async function login() {
+            const username = document.getElementById('loginUsername').value;
+            const password = document.getElementById('loginPassword').value;
+
+            try {
+                const res = await fetch('/api/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+                
+                const data = await res.json();
+                if (res.ok) {
+                    if (data.status === '2fa_required') {
+                        switchView('otp');
+                        showMsg('OTP sent to your email! (Check backend console)', false);
+                    } else {
+                        checkSession();
+                    }
+                } else {
+                    showMsg(data.error, true);
+                }
+            } catch (err) { showMsg('Server connection failed.', true); }
+        }
+
+        async function verifyOTP() {
+            const code = document.getElementById('otpCode').value;
+
+            try {
+                const res = await fetch('/api/verify-2fa', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ code })
+                });
+                
+                const data = await res.json();
+                if (res.ok) {
+                    checkSession();
+                } else {
+                    showMsg(data.error, true);
+                }
+            } catch (err) { showMsg('Server connection failed.', true); }
+        }
+
+        async function logout() {
+            await fetch('/api/logout', { method: 'POST' });
+            document.getElementById('loginUsername').value = '';
+            document.getElementById('loginPassword').value = '';
+            document.getElementById('otpCode').value = '';
+            switchView('login');
+            showMsg('Logged out securely.', false);
+        }
+    </script>
+</body>
+</html>

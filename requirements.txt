@@ -1,0 +1,5 @@
+flask
+bcrypt
+pyotp
+qrcode
+pillow
